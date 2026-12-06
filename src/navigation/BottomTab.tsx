@@ -1,66 +1,103 @@
 import React from 'react';
-import { Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import DashboardScreen from '../screens/DashboardScreen';
-import ProfileScreen from '../screens/ProfileScreen';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../theme/ThemeContext';
+import { BottomTabParamList } from '../types/navigation';
+import DashboardScreen from '../screens/dashboard/DashboardScreen';
+import JobsListScreen from '../screens/jobs/JobsListScreen';
+import AssetsListScreen from '../screens/assets/AssetsListScreen';
+import CalendarScreen from '../screens/schedule/CalendarScreen';
+import ProfileScreen from '../screens/profile/ProfileScreen';
+import Icon, { IconName } from '../components/common/Icon';
 
-const Tab = createBottomTabNavigator();
+const Tab = createBottomTabNavigator<BottomTabParamList>();
 
-const BottomTab = () => {
+export const BottomTab = () => {
+  const { colors, mode } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  const isDark = mode === 'dark';
+
   return (
     <Tab.Navigator
+      initialRouteName="Home"
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarHideOnKeyboard: true,
-        // tabBarActiveTintColor: theme.colors.primaryDark,
-        // tabBarInactiveTintColor: theme.colors.textDisabled,
-
+        tabBarShowLabel: true,
+        tabBarActiveTintColor: colors.secondary,
+        tabBarInactiveTintColor: colors.textTertiary,
         tabBarStyle: {
-          //   backgroundColor: theme.colors.background,
-          height: 78,
+          backgroundColor: colors.surface,
+          height: 64 + insets.bottom,
           paddingTop: 8,
-          paddingBottom: 14,
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
+          paddingBottom: Math.max(insets.bottom, 8),
+          borderTopWidth: 1,
+          borderTopColor: colors.borderSubtle,
           position: 'absolute',
-          borderTopWidth: 0,
-          elevation: 10,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -1 },
-          shadowOpacity: 0.1,
-          shadowRadius: 8,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          elevation: 12,
+          shadowColor: '#0F172A',
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: isDark ? 0.3 : 0.08,
+          shadowRadius: 10,
         },
         tabBarLabelStyle: {
-          //   fontSize: theme.fontSizes.sm,
-          //   fontFamily: theme.fonts.body,
-          marginBottom: 4,
+          fontSize: 11,
+          fontWeight: '600',
+          marginTop: 2,
         },
-        // eslint-disable-next-line react/no-unstable-nested-components
         tabBarButton: props => (
           <Pressable
-            android_ripple={{ color: '#EAD7D7' }}
-            // eslint-disable-next-line react-native/no-inline-styles
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            onPress={props.onPress}
+            {...props}
+            android_ripple={{ color: colors.ripple }}
+            style={[
+              props.style,
+              {
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+              },
+            ]}
           >
             {props.children}
           </Pressable>
         ),
-        // eslint-disable-next-line react/no-unstable-nested-components
-        tabBarIcon: ({ focused, color }) => {
-          let iconName: any = 'help-circle';
+        tabBarIcon: ({ focused, color, size: _size }) => {
+          let iconName: IconName = 'home';
           if (route.name === 'Home') {
-            iconName = focused ? 'home' : 'home-outline';
-          } else if (route.name === 'Trends') {
-            iconName = focused ? 'images' : 'images-outline';
+            iconName = 'home';
+          } else if (route.name === 'Jobs') {
+            iconName = 'briefcase';
+          } else if (route.name === 'Assets') {
+            iconName = 'layers';
+          } else if (route.name === 'Schedule') {
+            iconName = 'calendar';
+          } else if (route.name === 'Profile') {
+            iconName = 'user';
           }
 
-          //   return <Ionicons name={iconName} size={24} color={color} />;
-          return null; // Placeholder for icon rendering, replace with actual icon component
+          return (
+            <View style={styles.iconContainer}>
+              <Icon
+                name={iconName}
+                size={22}
+                color={color}
+                strokeWidth={focused ? 2.4 : 1.8}
+              />
+              {focused && (
+                <View
+                  style={[
+                    styles.activeIndicator,
+                    { backgroundColor: colors.secondary },
+                  ]}
+                />
+              )}
+            </View>
+          );
         },
       })}
     >
@@ -70,12 +107,43 @@ const BottomTab = () => {
         options={{ tabBarLabel: 'Home' }}
       />
       <Tab.Screen
-        name="Trends"
+        name="Jobs"
+        component={JobsListScreen}
+        options={{ tabBarLabel: 'Jobs' }}
+      />
+      <Tab.Screen
+        name="Assets"
+        component={AssetsListScreen}
+        options={{ tabBarLabel: 'Assets' }}
+      />
+      <Tab.Screen
+        name="Schedule"
+        component={CalendarScreen}
+        options={{ tabBarLabel: 'Schedule' }}
+      />
+      <Tab.Screen
+        name="Profile"
         component={ProfileScreen}
-        options={{ tabBarLabel: 'Trends' }}
+        options={{ tabBarLabel: 'Profile' }}
       />
     </Tab.Navigator>
   );
 };
+
+const styles = StyleSheet.create({
+  iconContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 28,
+    position: 'relative',
+  },
+  activeIndicator: {
+    position: 'absolute',
+    bottom: -6,
+    width: 14,
+    height: 2.5,
+    borderRadius: 1.5,
+  },
+});
 
 export default BottomTab;

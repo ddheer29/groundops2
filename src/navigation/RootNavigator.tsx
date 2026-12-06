@@ -1,14 +1,15 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
-import SplashScreen from '../screens/SplashScreen';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { NavigationContainer } from '@react-navigation/native';
+import { RootStackParamList } from '../types/navigation';
+import { navigationRef } from '../utils/NavigationUtil';
+import SplashScreen from '../screens/auth/SplashScreen';
 import AuthStack from './AuthStack';
 import AppStack from './AppStack';
-import { NavigationContainer } from '@react-navigation/native';
-import { navigationRef } from '../utils/NavigationUtil';
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
-const RootNavigator = () => {
+export const RootNavigator = () => {
   return (
     <NavigationContainer ref={navigationRef}>
       <Stack.Navigator
